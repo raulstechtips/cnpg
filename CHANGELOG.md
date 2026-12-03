@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `fullnameOverride`, which replaces the Cluster name. An existing cluster sets it to its current name (for example `fullnameOverride: pg-prod`) before it upgrades ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
+- Add `bootstrap.owner` (default `app`) for the initdb owner ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
+
 ### Changed
+
+- BREAKING: Name the Cluster `<release>-cnpg-cluster`, so its pods are `<release>-cnpg-cluster-N`. The services, Secrets, certificate and backups take their names from it. An existing cluster must set `fullnameOverride` before it upgrades, or the upgrade creates a new, empty cluster ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
+- BREAKING: The bootstrap owner password no longer comes from Infisical. initdb has no secret, so CNPG generates the password in the Secret `<cluster name>-app`. The owner is `bootstrap.owner` (default `app`), not `<cluster name>-admin`. Remove `bootstrap.passwordSecret` from values files, or the render fails ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
+- The `infisical` connection is required only when `roles` is not empty ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
 
 ### Fixed
 

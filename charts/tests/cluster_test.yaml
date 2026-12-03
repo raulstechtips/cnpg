@@ -5,11 +5,17 @@ release:
   name: pg-test
   namespace: test
 tests:
-  - it: names the Cluster after the release and uses the release namespace
+  - it: names the Cluster <release>-cnpg-cluster and uses the release namespace
     asserts:
       - isKind: { of: Cluster }
-      - equal: { path: metadata.name, value: pg-test }
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster }
       - equal: { path: metadata.namespace, value: test }
+
+  - it: keeps an existing cluster's name with fullnameOverride
+    set:
+      fullnameOverride: pg-test
+    asserts:
+      - equal: { path: metadata.name, value: pg-test }
 
   - it: renders the HA, image, storage and superuser defaults
     asserts:
@@ -29,22 +35,24 @@ tests:
       - isNull: { path: spec.description }
       - isNull: { path: spec.managed }
 
-  - it: bootstraps the owner <release>-admin with its credentials Secret
+  - it: bootstraps database app with owner app and no secret, so CNPG generates the app Secret
     asserts:
       - equal:
           path: spec.bootstrap.initdb
           value:
             database: app
-            owner: pg-test-admin
-            secret: { name: pg-test-admin-credentials }
+            owner: app
 
-  - it: uses the bootstrap Secret name override
+  - it: uses the bootstrap database and owner overrides
     set:
       bootstrap.database: prod
-      bootstrap.passwordSecret.name: pg-test-admin-credentials-secret
+      bootstrap.owner: pg-test-admin
     asserts:
-      - equal: { path: spec.bootstrap.initdb.database, value: prod }
-      - equal: { path: spec.bootstrap.initdb.secret.name, value: pg-test-admin-credentials-secret }
+      - equal:
+          path: spec.bootstrap.initdb
+          value:
+            database: prod
+            owner: pg-test-admin
 
   - it: wires the TLS Secrets when TLS is on
     asserts:
@@ -52,7 +60,7 @@ tests:
           path: spec.certificates
           value:
             serverCASecret: raulstechtips-internal-ca-key-pair
-            serverTLSSecret: pg-test-internal-tls
+            serverTLSSecret: pg-test-cnpg-cluster-internal-tls
 
   - it: drops the certificates section when TLS is off
     set:

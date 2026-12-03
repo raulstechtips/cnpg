@@ -9,8 +9,7 @@ infisical:
   environmentSlug: fake-env
 bootstrap:
   database: appdb
-  passwordSecret:
-    secretPath: /fake/admin
+  owner: appdb-owner
 roles:
   - name: app-one
     comment: First app

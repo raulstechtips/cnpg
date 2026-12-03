@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "additionalProperties": false,
-  "required": ["image", "instances", "resources", "storage", "walStorage", "infisical", "bootstrap", "tls", "backup"],
+  "required": ["image", "instances", "resources", "storage", "walStorage", "bootstrap", "tls", "backup"],
   "definitions": {
     "quantity": { "type": ["string", "number"], "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|Ki|Mi|Gi|Ti)?$" },
     "name": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "maxLength": 63 },
@@ -27,6 +27,7 @@
     }
   },
   "properties": {
+    "fullnameOverride": { "type": "string", "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$", "maxLength": 50 },
     "description": { "type": "string" },
     "image": { "type": "string", "minLength": 1 },
     "instances": { "type": "integer", "minimum": 1 },
@@ -97,10 +98,10 @@
     "bootstrap": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["database", "passwordSecret"],
+      "required": ["database", "owner"],
       "properties": {
         "database": { "type": "string", "minLength": 1 },
-        "passwordSecret": { "$ref": "#/definitions/passwordSecret" }
+        "owner": { "type": "string", "minLength": 1 }
       }
     },
     "roles": {

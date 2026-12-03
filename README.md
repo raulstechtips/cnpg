@@ -8,7 +8,8 @@ One Helm release makes one CNPG `Cluster` and everything that belongs to it:
 
 - The `Cluster`, with Postgres parameters calculated from the pod limits, the WAL volume size and the disk type.
 - One `Database` object per entry in `databases`.
-- One `InfisicalStaticSecret` per role (and one for the bootstrap owner). It writes a `kubernetes.io/basic-auth` Secret with `username` = the role name and the password from Infisical. The target uses `creationPolicy: Orphan`: the Secret has no owner, so deleting the `InfisicalStaticSecret` never deletes it.
+- The bootstrap database and owner (`initdb`). CNPG generates the owner password and writes the Secret `<cluster name>-app` (`username`, `password`, `host`, `port`, `dbname`, `uri`, `jdbc-uri`, `pgpass`). This needs no Infisical, so an app such as Infisical can run on its own cluster.
+- One `InfisicalStaticSecret` per role. It writes a `kubernetes.io/basic-auth` Secret with `username` = the role name and the password from Infisical. The target uses `creationPolicy: Orphan`: the Secret has no owner, so deleting the `InfisicalStaticSecret` never deletes it.
 - A cert-manager `Certificate` for the `-rw`, `-ro` and `-r` services, from the internal CA. Its Secret gets the `cnpg.io/reload` label (through `secretTemplate`), so CNPG reloads Postgres when cert-manager renews the certificate.
 - A `ScheduledBackup` (volume snapshots, which Longhorn uploads to the S3 backup target), and a retention `CronJob`.
 - Optional PgBouncer `Pooler` objects.
@@ -17,7 +18,7 @@ The chart has no upstream dependency. It is published to GHCR (`oci://ghcr.io/ra
 
 ## Use it from Argo CD
 
-The Cluster name is the Helm release name, and the namespace is the release namespace. Set both in the Application:
+The Cluster name is `<release>-cnpg-cluster` (pods `<release>-cnpg-cluster-N`), or `fullnameOverride` when set. The namespace is the release namespace. Set both in the Application:
 
 ```yaml
 spec:
@@ -26,7 +27,7 @@ spec:
       chart: cnpg-cluster
       targetRevision: <chart version>
       helm:
-        releaseName: pg-prod          # the Cluster name
+        releaseName: myapp            # Cluster myapp-cnpg-cluster
         valueFiles:
           - $values/apps/dev/cnpg-prod.yaml
   destination:
@@ -35,11 +36,11 @@ spec:
 
 If `releaseName` is missing, Argo CD uses the Application name, and the chart makes a new, empty cluster with that name. The Argo diff then shows a complete new Cluster. Do not sync it.
 
-A minimal values file:
+A cluster created before the `-cnpg-cluster` suffix keeps its name with `fullnameOverride` (for example `fullnameOverride: pg-prod`). Without it, an upgrade renames the Cluster, which means a new, empty cluster.
+
+A minimal values file only needs the chart defaults: database `app`, owner `app`, password in the Secret `<cluster name>-app`. A values file with an extra role:
 
 ```yaml
-bootstrap:
-  database: app
 roles:
   - name: pg-myapp
     passwordSecret:
@@ -54,8 +55,7 @@ databases:
 
 These must already exist. The chart reads them, but never creates them:
 
-- The `InfisicalAuth` in `infisical.authRef` (default `infisical-prod-universal-auth` in `default`).
-- In Infisical: the owner password at `bootstrap.passwordSecret.secretPath` (default `/cnpg/<release>/users/admin`), and one password per role at its `secretPath`.
+- Only when `roles` is not empty: the `InfisicalAuth` in `infisical.authRef` (default `infisical-prod-universal-auth` in `default`), and in Infisical one password per role at its `secretPath`.
 - The cert-manager issuer in `tls.issuerRef` and the CA Secret in `tls.caSecret`, in the release namespace.
 - The VolumeSnapshotClass in `backup.volumeSnapshotClass`.
 
@@ -93,14 +93,14 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `instances` | `3` | Primary plus replicas. |
 | `affinity.podAntiAffinityType` | `required` | One instance per node. |
 | `primaryUpdateStrategy` / `primaryUpdateMethod` | `unsupervised` / `switchover` | Rolling updates end with a switchover. |
-| `enableSuperuserAccess` | `false` | `true` makes `<release>-superuser`. |
+| `fullnameOverride` | `""` | Replaces the Cluster name `<release>-cnpg-cluster`. |
+| `enableSuperuserAccess` | `false` | `true` makes `<cluster name>-superuser`. |
 | `resources` | requests `10m`/`256Mi`, limits `2`/`1Gi` | Both limits are required. |
 | `storage.size` / `.storageClass` / `.diskType` | `10Gi` / Longhorn local / `hdd` | `diskType` is `hdd` or `ssd`. |
 | `walStorage.enabled` / `.size` | `true` / `10Gi` | Separate WAL volume. |
 | `postgresql.parameters` | `{}` | Any parameter. Wins over the calculated value. |
-| `infisical.*` | shared prod connection | `authRef`, `projectSlug`, `environmentSlug`, `refreshInterval`. |
-| `bootstrap.database` | `app` | initdb database. The owner is `<release>-admin`. |
-| `bootstrap.passwordSecret` | see `values.yaml` | Same fields as a role `passwordSecret`, without `reflectTo`. |
+| `infisical.*` | shared prod connection | `authRef`, `projectSlug`, `environmentSlug`, `refreshInterval`. Used only for `roles`. |
+| `bootstrap.database` / `.owner` | `app` / `app` | initdb database and owner. CNPG generates the owner password in `<cluster name>-app`. |
 | `roles[]` | `[]` | `name`, `comment`, `ensure`, `login` (true), `superuser` (false), `createdb` (false), `createrole` (false), `inherit` (true), `connectionLimit` (-1), `inRoles`, `replication`, `bypassrls`, `validUntil`, `passwordSecret`. |
 | `roles[].passwordSecret` | | `secretPath` (required), `passwordKey` (`password`), `name` (`<role>-credentials`), `environmentSlug`, `reflectTo` (namespaces for reflector copies). |
 | `databases[]` | `[]` | `name`, `owner` (must be in `roles`), `ensure`, `databaseReclaimPolicy` (`retain`), `allowConnections` (true), plus the other CNPG Database fields. |
@@ -112,7 +112,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 
 - Removing a role from `roles` does not drop it. Set `ensure: absent`.
 - Databases use `databaseReclaimPolicy: retain`. Deleting a `Database` object keeps the data. Set `ensure: absent` to drop a database.
-- The render fails when a database owner is not in `roles`, when a limit is missing, or when the poolers' `instances x max_db_connections` reaches `max_connections`.
+- The render fails when a database owner is not in `roles`, when a role exists and the `infisical` connection is missing, when a limit is missing, or when the poolers' `instances x max_db_connections` reaches `max_connections`.
 - `values.schema.json` rejects unknown keys, so a typo fails the render.
 
 ## Development
