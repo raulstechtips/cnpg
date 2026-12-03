@@ -11,11 +11,6 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- .Values.fullnameOverride | default (printf "%s-cnpg-cluster" .Release.Name) -}}
 {{- end -}}
 
-{{/* Bootstrap owner role: "<fullname>-admin". */}}
-{{- define "cnpg-cluster.ownerName" -}}
-{{- printf "%s-admin" (include "cnpg-cluster.fullname" .) -}}
-{{- end -}}
-
 {{/*
 Converts a Kubernetes memory quantity (for example 1Gi, 512Mi, 1.5Gi, 2G, 1073741824) to whole MiB.
 */}}

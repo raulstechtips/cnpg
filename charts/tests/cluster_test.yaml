@@ -16,7 +16,6 @@ tests:
       fullnameOverride: pg-test
     asserts:
       - equal: { path: metadata.name, value: pg-test }
-      - equal: { path: spec.bootstrap.initdb.owner, value: pg-test-admin }
 
   - it: renders the HA, image, storage and superuser defaults
     asserts:
@@ -36,22 +35,24 @@ tests:
       - isNull: { path: spec.description }
       - isNull: { path: spec.managed }
 
-  - it: bootstraps the owner <release>-admin with its credentials Secret
+  - it: bootstraps database app with owner app and no secret, so CNPG generates the app Secret
     asserts:
       - equal:
           path: spec.bootstrap.initdb
           value:
             database: app
-            owner: pg-test-cnpg-cluster-admin
-            secret: { name: pg-test-cnpg-cluster-admin-credentials }
+            owner: app
 
-  - it: uses the bootstrap Secret name override
+  - it: uses the bootstrap database and owner overrides
     set:
       bootstrap.database: prod
-      bootstrap.passwordSecret.name: pg-test-admin-credentials-secret
+      bootstrap.owner: pg-test-admin
     asserts:
-      - equal: { path: spec.bootstrap.initdb.database, value: prod }
-      - equal: { path: spec.bootstrap.initdb.secret.name, value: pg-test-admin-credentials-secret }
+      - equal:
+          path: spec.bootstrap.initdb
+          value:
+            database: prod
+            owner: pg-test-admin
 
   - it: wires the TLS Secrets when TLS is on
     asserts:

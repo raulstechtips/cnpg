@@ -46,12 +46,11 @@ spec:
     serverCASecret: {{ $v.tls.caSecret }}
     serverTLSSecret: {{ printf "%s-internal-tls" (include "cnpg-cluster.fullname" .) }}
   {{- end }}
+  # No initdb secret: CNPG generates the owner password in the Secret <cluster name>-app.
   bootstrap:
     initdb:
       database: {{ $v.bootstrap.database }}
-      owner: {{ include "cnpg-cluster.ownerName" . }}
-      secret:
-        name: {{ include "cnpg-cluster.secretName" (dict "role" (include "cnpg-cluster.ownerName" .) "secret" $v.bootstrap.passwordSecret) }}
+      owner: {{ $v.bootstrap.owner }}
   {{- if $v.backup.enabled }}
   backup:
     volumeSnapshot:

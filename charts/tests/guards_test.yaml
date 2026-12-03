@@ -24,6 +24,14 @@ tests:
       - failedTemplate:
           errorMessage: resources.limits.cpu is required, because the chart calculates the parallel worker parameters from it
 
+  - it: fails when a role exists and the Infisical connection is missing
+    template: templates/role-secrets.yaml
+    set:
+      infisical.authRef.name: null
+    asserts:
+      - failedTemplate:
+          errorMessage: infisical.authRef.name is required
+
   - it: fails when a database owner is not in roles
     template: templates/cluster.yaml
     set:
