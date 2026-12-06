@@ -248,6 +248,11 @@
     },
     "poolerImage": { "type": "string", "minLength": 1 },
     "poolerResources": { "$ref": "#/definitions/resources" },
-    "global": { "type": "object" }
+    "global": {
+      "type": "object",
+      "properties": {
+        "activeProfile": { "enum": ["prod", "dev"] }
+      }
+    }
   }
 }

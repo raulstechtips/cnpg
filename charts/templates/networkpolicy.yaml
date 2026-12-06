@@ -1,4 +1,4 @@
-{{- if eq .Values.activeProfile "prod" }}
+{{- if eq (include "cnpg-cluster.activeProfile" .) "prod" }}
 {{- /*
 prod only: deny all traffic to and from the Postgres pods, the poolers and the retention job,
 then allow only the connections each one needs. Other profiles (dev) render no NetworkPolicy.

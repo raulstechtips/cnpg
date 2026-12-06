@@ -7,6 +7,7 @@
 fullnameOverride: ""
 
 # prod -> render the NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicies.
+# global.activeProfile, when set (for example by a parent chart), wins over this value.
 activeProfile: prod
 
 # Used only when activeProfile is prod. Every pod of this chart gets a default deny, then:

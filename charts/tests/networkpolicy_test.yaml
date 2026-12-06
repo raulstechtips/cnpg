@@ -11,6 +11,19 @@ tests:
     asserts:
       - hasDocuments: { count: 0 }
 
+  - it: renders no NetworkPolicy when global.activeProfile is dev
+    set:
+      global.activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: lets global.activeProfile win over activeProfile
+    set:
+      activeProfile: dev
+      global.activeProfile: prod
+    asserts:
+      - hasDocuments: { count: 2 }
+
   - it: renders the instance and retention policies by default (prod)
     asserts:
       - hasDocuments: { count: 2 }

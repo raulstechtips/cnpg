@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `activeProfile` (default `prod`) and `networkPolicy`. With `prod`, the chart renders NetworkPolicies that deny all traffic to and from the Postgres pods, the poolers and the retention job, and allow only replication, the operator status port (8000), the `networkPolicy.clients` on 5432, DNS and the Kubernetes API server. Set `activeProfile: dev` to render no NetworkPolicy ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+- Add `activeProfile` (default `prod`) and `networkPolicy`. With `prod`, the chart renders NetworkPolicies that deny all traffic to and from the Postgres pods, the poolers and the retention job, and allow only replication, the operator status port (8000), the `networkPolicy.clients` on 5432, DNS and the Kubernetes API server. Set `activeProfile: dev` to render no NetworkPolicy. `global.activeProfile`, when set by a parent chart, wins over `activeProfile` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Add `fullnameOverride`, which replaces the Cluster name. An existing cluster sets it to its current name (for example `fullnameOverride: pg-prod`) before it upgrades ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
 - Add `bootstrap.owner` (default `app`) for the initdb owner ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
 
