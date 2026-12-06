@@ -96,8 +96,8 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `fullnameOverride` | `""` | Replaces the Cluster name `<release>-cnpg-cluster`. |
 | `enableSuperuserAccess` | `false` | `true` makes `<cluster name>-superuser`. |
 | `resources` | requests `10m`/`256Mi`, limits `2`/`1Gi` | Both limits are required. |
-| `storage.size` / `.storageClass` / `.diskType` | `10Gi` / Longhorn local / `hdd` | `diskType` is `hdd` or `ssd`. |
-| `walStorage.enabled` / `.size` | `true` / `10Gi` | Separate WAL volume. |
+| `storage.size` / `.storageClass` / `.diskType` | `10Gi` / `longhorn-storage-class-cnpg` / `hdd` | `diskType` is `hdd` or `ssd`. |
+| `walStorage.enabled` / `.storageClass` / `.size` | `true` / `longhorn-storage-class-cnpg` / `10Gi` | Separate WAL volume. |
 | `postgresql.parameters` | `{}` | Any parameter. Wins over the calculated value. |
 | `infisical.*` | shared prod connection | `authRef`, `projectSlug`, `environmentSlug`, `refreshInterval`. Used only for `roles`. |
 | `bootstrap.database` / `.owner` | `app` / `app` | initdb database and owner. CNPG generates the owner password in `<cluster name>-app`. |

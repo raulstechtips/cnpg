@@ -25,8 +25,8 @@ tests:
       - equal: { path: spec.primaryUpdateStrategy, value: unsupervised }
       - equal: { path: spec.primaryUpdateMethod, value: switchover }
       - equal: { path: spec.enableSuperuserAccess, value: false }
-      - equal: { path: spec.storage, value: { storageClass: longhorn-storage-class-local, size: 10Gi } }
-      - equal: { path: spec.walStorage, value: { storageClass: longhorn-storage-class-local, size: 10Gi } }
+      - equal: { path: spec.storage, value: { storageClass: longhorn-storage-class-cnpg, size: 10Gi } }
+      - equal: { path: spec.walStorage, value: { storageClass: longhorn-storage-class-cnpg, size: 10Gi } }
       - equal:
           path: spec.resources
           value:
