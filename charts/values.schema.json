@@ -251,7 +251,8 @@
     "global": {
       "type": "object",
       "properties": {
-        "activeProfile": { "enum": ["prod", "dev"] }
+        "activeProfile": { "enum": ["prod", "dev"] },
+        "apiServerCidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     }
   }

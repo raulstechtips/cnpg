@@ -99,9 +99,11 @@ postgresql.parameters win over them. Every value is a string, as CNPG expects.
 {{/*
 Egress rules every pod of this chart needs in prod: DNS, and the Kubernetes API server.
 The policy sees the API server node IPs on port 6443, not the kubernetes Service IP.
+global.apiServerCidrs (set once by a parent chart) wins over networkPolicy.apiServer.cidrs.
 */}}
 {{- define "cnpg-cluster.commonEgress" -}}
 {{- $api := .Values.networkPolicy.apiServer -}}
+{{- $cidrs := dig "apiServerCidrs" list (.Values.global | default dict) | default $api.cidrs -}}
 - to:
     - namespaceSelector:
         matchLabels:
@@ -112,9 +114,9 @@ The policy sees the API server node IPs on port 6443, not the kubernetes Service
   ports:
     - { port: 53, protocol: UDP }
     - { port: 53, protocol: TCP }
-{{- if $api.cidrs }}
+{{- if $cidrs }}
 - to:
-    {{- range $api.cidrs }}
+    {{- range $cidrs }}
     - ipBlock:
         cidr: {{ . }}
     {{- end }}

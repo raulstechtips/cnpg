@@ -110,7 +110,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `activeProfile` | `prod` | `prod` renders the NetworkPolicies. `dev` renders none. `global.activeProfile` wins when set. |
 | `networkPolicy.clients[]` | `[]` | Label selectors of the pods in the release namespace that connect on 5432. Empty: no client can connect. |
 | `networkPolicy.operator.namespace` / `.podLabels` | `cnpg-system` / `app.kubernetes.io/name: cloudnative-pg` | The operator pods that read the status port 8000. |
-| `networkPolicy.apiServer.port` / `.cidrs` | `6443` / `[]` | Kubernetes API server node IPs. The policy sees the node IPs, not the Service IP. Empty `cidrs`: any address on the port. |
+| `networkPolicy.apiServer.port` / `.cidrs` | `6443` / `[]` | Control-plane subnet of the Kubernetes API servers. The policy sees the node IPs, not the Service IP. `global.apiServerCidrs` wins when set. Both empty: any address on the port. |
 
 ## Safety rules
 

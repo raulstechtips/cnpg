@@ -27,8 +27,8 @@ networkPolicy:
     podLabels:
       app.kubernetes.io/name: cloudnative-pg
   # Kubernetes API server for the instance manager, the poolers and the retention job.
-  # Set the API server node IPs (/32): the policy sees them, not the kubernetes Service IP.
-  # Empty cidrs -> any address on this port.
+  # Set the control-plane subnet: the policy sees the API server node IPs, not the kubernetes Service IP.
+  # global.apiServerCidrs, when set, wins over cidrs. Both empty -> any address on this port.
   apiServer:
     port: 6443
     cidrs: []

@@ -113,6 +113,20 @@ tests:
             ports:
               - { port: 6443, protocol: TCP }
 
+  - it: lets global.apiServerCidrs win over networkPolicy.apiServer.cidrs
+    set:
+      global.apiServerCidrs: [192.0.2.0/24]
+      networkPolicy.apiServer.cidrs: [198.51.100.11/32]
+    documentIndex: 0
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock: { cidr: 192.0.2.0/24 }
+            ports:
+              - { port: 6443, protocol: TCP }
+
   - it: renders a pooler policy with client ingress and egress to the instances
     set:
       networkPolicy.clients:
