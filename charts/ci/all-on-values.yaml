@@ -1,5 +1,17 @@
 # Every chart feature on, with dummy non-secret strings. Used by helm lint, kubeconform and the unit tests.
 description: CI cluster
+networkPolicy:
+  clients:
+    - matchLabels:
+        app.kubernetes.io/name: app-one
+  operator:
+    namespace: cnpg-system
+    podLabels:
+      app.kubernetes.io/name: cloudnative-pg
+  apiServer:
+    port: 6443
+    cidrs:
+      - 192.0.2.11/32
 enableSuperuserAccess: true
 infisical:
   authRef:

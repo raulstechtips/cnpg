@@ -6,6 +6,33 @@
 # Existing clusters set this to their current name so an upgrade does not create a new, empty cluster.
 fullnameOverride: ""
 
+# prod -> render the NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicies.
+# global.activeProfile, when set (for example by a parent chart), wins over this value.
+activeProfile: prod
+
+# Used only when activeProfile is prod. Every pod of this chart gets a default deny, then:
+# - instances: 5432 and 8000 between the pods of this cluster, 8000 from the operator, 5432 from the clients and poolers.
+# - poolers: 5432 from the clients, egress to the instances.
+# - all pods: egress to DNS and the Kubernetes API server.
+networkPolicy:
+  # Pods in the release namespace that connect to Postgres and the poolers on 5432.
+  # Each item is a label selector. Empty -> no client can connect.
+  # clients:
+  #   - matchLabels:
+  #       app.kubernetes.io/name: keycloak
+  clients: []
+  # The CNPG operator pods, which read the status port (8000) of each instance.
+  operator:
+    namespace: cnpg-system
+    podLabels:
+      app.kubernetes.io/name: cloudnative-pg
+  # Kubernetes API server for the instance manager, the poolers and the retention job.
+  # Set the control-plane subnet: the policy sees the API server node IPs, not the kubernetes Service IP.
+  # global.apiServerCidrs, when set, wins over cidrs. Both empty -> any address on this port.
+  apiServer:
+    port: 6443
+    cidrs: []
+
 # Optional free text shown in the Cluster spec.
 description: ""
 

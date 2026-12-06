@@ -91,6 +91,43 @@ postgresql.parameters win over them. Every value is a string, as CNPG expects.
 {{- toYaml $out -}}
 {{- end -}}
 
+{{/* Active profile: global.activeProfile (set once by a parent chart) wins over activeProfile. */}}
+{{- define "cnpg-cluster.activeProfile" -}}
+{{- dig "activeProfile" "" (.Values.global | default dict) | default .Values.activeProfile -}}
+{{- end -}}
+
+{{/*
+Egress rules every pod of this chart needs in prod: DNS, and the Kubernetes API server.
+The policy sees the API server node IPs on port 6443, not the kubernetes Service IP.
+global.apiServerCidrs (set once by a parent chart) wins over networkPolicy.apiServer.cidrs.
+*/}}
+{{- define "cnpg-cluster.commonEgress" -}}
+{{- $api := .Values.networkPolicy.apiServer -}}
+{{- $cidrs := dig "apiServerCidrs" list (.Values.global | default dict) | default $api.cidrs -}}
+- to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  ports:
+    - { port: 53, protocol: UDP }
+    - { port: 53, protocol: TCP }
+{{- if $cidrs }}
+- to:
+    {{- range $cidrs }}
+    - ipBlock:
+        cidr: {{ . }}
+    {{- end }}
+  ports:
+    - { port: {{ $api.port }}, protocol: TCP }
+{{- else }}
+- ports:
+    - { port: {{ $api.port }}, protocol: TCP }
+{{- end }}
+{{- end -}}
+
 {{/*
 Name of the Secret that holds a role password. Arguments: dict "role" <name> "secret" <passwordSecret>.
 */}}

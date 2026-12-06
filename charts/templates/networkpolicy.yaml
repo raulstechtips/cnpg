@@ -1,0 +1,134 @@
+{{- if eq (include "cnpg-cluster.activeProfile" .) "prod" }}
+{{- /*
+prod only: deny all traffic to and from the Postgres pods, the poolers and the retention job,
+then allow only the connections each one needs. Other profiles (dev) render no NetworkPolicy.
+*/ -}}
+{{- $name := include "cnpg-cluster.fullname" . }}
+{{- $np := .Values.networkPolicy }}
+{{- $poolers := list }}
+{{- range .Values.poolers }}{{ $poolers = append $poolers (printf "%s-%s" $name .name) }}{{ end }}
+# Postgres instances and the CNPG jobs (initdb, join) of this cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: {{ $name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Replication and the status port between the pods of this cluster.
+    - from:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: {{ $name }}
+      ports:
+        - { port: 5432, protocol: TCP }
+        - { port: 8000, protocol: TCP }
+    # The operator reads the status of each instance on port 8000.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.operator.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.operator.podLabels | nindent 14 }}
+      ports:
+        - { port: 8000, protocol: TCP }
+    {{- if or $np.clients $poolers }}
+    # Database clients: networkPolicy.clients and the poolers of this cluster.
+    - from:
+        {{- range $np.clients }}
+        - podSelector:
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
+        {{- if $poolers }}
+        - podSelector:
+            matchExpressions:
+              - key: cnpg.io/poolerName
+                operator: In
+                values:
+                  {{- toYaml $poolers | nindent 18 }}
+        {{- end }}
+      ports:
+        - { port: 5432, protocol: TCP }
+    {{- end }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: {{ $name }}
+      ports:
+        - { port: 5432, protocol: TCP }
+        - { port: 8000, protocol: TCP }
+    {{- include "cnpg-cluster.commonEgress" . | nindent 4 }}
+{{- if $poolers }}
+---
+# PgBouncer poolers of this cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-poolers
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: cnpg.io/poolerName
+        operator: In
+        values:
+          {{- toYaml $poolers | nindent 10 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if $np.clients }}
+  ingress:
+    - from:
+        {{- range $np.clients }}
+        - podSelector:
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
+      ports:
+        - { port: 5432, protocol: TCP }
+  {{- else }}
+  ingress: []
+  {{- end }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: {{ $name }}
+      ports:
+        - { port: 5432, protocol: TCP }
+    {{- include "cnpg-cluster.commonEgress" . | nindent 4 }}
+{{- end }}
+{{- if .Values.backup.enabled }}
+---
+# Backup retention job: it only calls the Kubernetes API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-backup-retention
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+    {{- include "cnpg-cluster.commonEgress" . | nindent 4 }}
+{{- end }}
+{{- end }}

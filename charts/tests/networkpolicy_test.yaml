@@ -1,0 +1,166 @@
+suite: NetworkPolicies (prod profile)
+templates:
+  - templates/networkpolicy.yaml
+release:
+  name: pg-test
+  namespace: test
+tests:
+  - it: renders no NetworkPolicy for the dev profile
+    set:
+      activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: renders no NetworkPolicy when global.activeProfile is dev
+    set:
+      global.activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: lets global.activeProfile win over activeProfile
+    set:
+      activeProfile: dev
+      global.activeProfile: prod
+    asserts:
+      - hasDocuments: { count: 2 }
+
+  - it: renders the instance and retention policies by default (prod)
+    asserts:
+      - hasDocuments: { count: 2 }
+      - isKind: { of: NetworkPolicy }
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster }
+        documentIndex: 0
+      - equal: { path: spec.podSelector.matchLabels, value: { cnpg.io/cluster: pg-test-cnpg-cluster } }
+        documentIndex: 0
+      - equal: { path: spec.policyTypes, value: [Ingress, Egress] }
+        documentIndex: 0
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster-backup-retention }
+        documentIndex: 1
+      - equal:
+          path: spec.podSelector.matchLabels
+          value: { app.kubernetes.io/name: cnpg-cluster, app.kubernetes.io/instance: pg-test }
+        documentIndex: 1
+      - equal: { path: spec.ingress, value: [] }
+        documentIndex: 1
+
+  - it: allows replication, the operator status port, and no client without clients
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - podSelector: { matchLabels: { cnpg.io/cluster: pg-test-cnpg-cluster } }
+              ports:
+                - { port: 5432, protocol: TCP }
+                - { port: 8000, protocol: TCP }
+            - from:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: cnpg-system } }
+                  podSelector: { matchLabels: { app.kubernetes.io/name: cloudnative-pg } }
+              ports:
+                - { port: 8000, protocol: TCP }
+
+  - it: allows the clients and the poolers on 5432
+    set:
+      networkPolicy.clients:
+        - matchLabels: { app.kubernetes.io/name: keycloak }
+      poolers:
+        - name: app
+    documentIndex: 0
+    asserts:
+      - contains:
+          path: spec.ingress
+          content:
+            from:
+              - podSelector: { matchLabels: { app.kubernetes.io/name: keycloak } }
+              - podSelector:
+                  matchExpressions:
+                    - { key: cnpg.io/poolerName, operator: In, values: [pg-test-cnpg-cluster-app] }
+            ports:
+              - { port: 5432, protocol: TCP }
+
+  - it: limits egress to the cluster pods, DNS, and the API server port on any address without cidrs
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.egress
+          value:
+            - to:
+                - podSelector: { matchLabels: { cnpg.io/cluster: pg-test-cnpg-cluster } }
+              ports:
+                - { port: 5432, protocol: TCP }
+                - { port: 8000, protocol: TCP }
+            - to:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+                  podSelector: { matchLabels: { k8s-app: kube-dns } }
+              ports:
+                - { port: 53, protocol: UDP }
+                - { port: 53, protocol: TCP }
+            - ports:
+                - { port: 6443, protocol: TCP }
+
+  - it: limits the API server egress to apiServer.cidrs when set
+    set:
+      networkPolicy.apiServer.cidrs: [192.0.2.11/32, 192.0.2.12/32]
+    documentIndex: 1
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock: { cidr: 192.0.2.11/32 }
+              - ipBlock: { cidr: 192.0.2.12/32 }
+            ports:
+              - { port: 6443, protocol: TCP }
+
+  - it: lets global.apiServerCidrs win over networkPolicy.apiServer.cidrs
+    set:
+      global.apiServerCidrs: [192.0.2.0/24]
+      networkPolicy.apiServer.cidrs: [198.51.100.11/32]
+    documentIndex: 0
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock: { cidr: 192.0.2.0/24 }
+            ports:
+              - { port: 6443, protocol: TCP }
+
+  - it: renders a pooler policy with client ingress and egress to the instances
+    set:
+      networkPolicy.clients:
+        - matchLabels: { app: web }
+      poolers:
+        - name: app
+    documentIndex: 1
+    asserts:
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster-poolers }
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - podSelector: { matchLabels: { app: web } }
+              ports:
+                - { port: 5432, protocol: TCP }
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - podSelector: { matchLabels: { cnpg.io/cluster: pg-test-cnpg-cluster } }
+            ports:
+              - { port: 5432, protocol: TCP }
+
+  - it: denies all pooler ingress without clients
+    set:
+      poolers:
+        - name: app
+    documentIndex: 1
+    asserts:
+      - equal: { path: spec.ingress, value: [] }
+
+  - it: renders no retention policy when backups are off
+    set:
+      backup.enabled: false
+    asserts:
+      - hasDocuments: { count: 1 }
