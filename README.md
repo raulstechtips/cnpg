@@ -107,6 +107,10 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `tls.enabled` | `true` | `false` uses the CNPG self-signed CA. |
 | `backup.enabled` / `.schedule` / `.retention` | `true` / daily 00:00 / `14d` | The retention job never deletes the newest completed Backup. |
 | `poolers[]` | `[]` | `name`, `type` (`rw`), `instances` (2), `poolMode` (`session`), `parameters`, `resources`. |
+| `activeProfile` | `prod` | `prod` renders the NetworkPolicies. `dev` renders none. |
+| `networkPolicy.clients[]` | `[]` | Label selectors of the pods in the release namespace that connect on 5432. Empty: no client can connect. |
+| `networkPolicy.operator.namespace` / `.podLabels` | `cnpg-system` / `app.kubernetes.io/name: cloudnative-pg` | The operator pods that read the status port 8000. |
+| `networkPolicy.apiServer.port` / `.cidrs` | `6443` / `[]` | Kubernetes API server node IPs. The policy sees the node IPs, not the Service IP. Empty `cidrs`: any address on the port. |
 
 ## Safety rules
 

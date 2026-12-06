@@ -27,6 +27,44 @@
     }
   },
   "properties": {
+    "activeProfile": { "enum": ["prod", "dev"] },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clients", "operator", "apiServer"],
+      "properties": {
+        "clients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "matchLabels": { "type": "object", "additionalProperties": { "type": "string" } },
+              "matchExpressions": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        },
+        "operator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "podLabels"],
+          "properties": {
+            "namespace": { "$ref": "#/definitions/name" },
+            "podLabels": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } }
+          }
+        },
+        "apiServer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["port", "cidrs"],
+          "properties": {
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "cidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
     "fullnameOverride": { "type": "string", "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$", "maxLength": 50 },
     "description": { "type": "string" },
     "image": { "type": "string", "minLength": 1 },
