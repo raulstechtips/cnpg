@@ -36,7 +36,7 @@ resources:
     memory: 1Gi
 
 storage:
-  storageClass: longhorn-storage-class-local
+  storageClass: longhorn-storage-class-cnpg
   size: 10Gi
   # hdd | ssd -> random_page_cost, effective_io_concurrency, maintenance_io_concurrency.
   diskType: hdd
@@ -45,7 +45,7 @@ storage:
 # max_slot_wal_keep_size. When disabled, the WAL budget is 25% of storage.size.
 walStorage:
   enabled: true
-  storageClass: longhorn-storage-class-local
+  storageClass: longhorn-storage-class-cnpg
   size: 10Gi
 
 postgresql:
