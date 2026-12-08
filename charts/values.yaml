@@ -153,7 +153,7 @@ backup:
 #       default_pool_size: "20"
 #       max_db_connections: "30"
 poolers: []
-poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.25.1
+poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.26.1
 poolerResources:
   requests:
     cpu: 10m

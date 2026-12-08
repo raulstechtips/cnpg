@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Update the PgBouncer image from `1.25.1` to `1.26.1` for upstream security fixes ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 - Update the backup-retention image from `alpine/k8s:1.30.14` to `alpine/k8s:1.37.3` to address findings in the old image. The new kubectl version matches production Kubernetes 1.37; clusters outside the supported one-minor version range must override `backup.retentionJob.image` ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 
 ## [0.1.0] - 2026-11-08
