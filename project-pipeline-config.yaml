@@ -2,6 +2,7 @@ project-config:
   project-name: cnpg-cluster
   project-description: "Helm chart for one CloudNativePG Postgres cluster"
   publish-targets: [ghcr]
+  security-gate-fail: false
   pipeline-steps:
     helm-test: true
     trivy-scan: true

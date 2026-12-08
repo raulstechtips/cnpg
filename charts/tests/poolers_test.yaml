@@ -32,7 +32,7 @@ tests:
           path: "spec.template.spec.containers[0]"
           value:
             name: pgbouncer
-            image: ghcr.io/cloudnative-pg/pgbouncer:1.25.1
+            image: ghcr.io/cloudnative-pg/pgbouncer:1.26.1
             resources:
               requests: { cpu: 10m, memory: 32Mi }
               limits: { memory: 128Mi }

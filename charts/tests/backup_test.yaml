@@ -39,7 +39,7 @@ tests:
         documentIndex: 3
       - equal: { path: spec.jobTemplate.spec.template.spec.serviceAccountName, value: pg-test-cnpg-cluster-backup-retention }
         documentIndex: 3
-      - equal: { path: "spec.jobTemplate.spec.template.spec.containers[0].image", value: alpine/k8s:1.30.14 }
+      - equal: { path: "spec.jobTemplate.spec.template.spec.containers[0].image", value: alpine/k8s:1.37.3 }
         documentIndex: 3
       - contains:
           path: "spec.jobTemplate.spec.template.spec.containers[0].env"

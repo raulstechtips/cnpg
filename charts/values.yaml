@@ -37,7 +37,7 @@ networkPolicy:
 description: ""
 
 # Postgres image. A minor update is a reviewed change to this value.
-image: ghcr.io/cloudnative-pg/postgresql:17.4
+image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
 
 # One primary and two replicas, never two instances on the same node.
 instances: 3
@@ -135,7 +135,7 @@ backup:
   retention: 14d
   retentionJob:
     schedule: "0 1 * * *"
-    image: alpine/k8s:1.30.14
+    image: alpine/k8s:1.37.3
     resources:
       requests:
         cpu: 10m
@@ -153,7 +153,7 @@ backup:
 #       default_pool_size: "20"
 #       max_db_connections: "30"
 poolers: []
-poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.25.1
+poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.26.1
 poolerResources:
   requests:
     cpu: 10m
