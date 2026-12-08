@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BREAKING: Update the PostgreSQL default from `17.4` to `18.7-system-trixie` and `appVersion` to `18.7`. Existing PostgreSQL 17 clusters must retain an explicit image override until a planned major upgrade; production pins are in cluster-config PR #105 ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 - Set `security-gate-fail: false` so SecObserve findings warn without blocking delivery. Remove the Trivy exceptions so all detected CVEs remain visible; scanner and report-upload errors still fail the pipeline ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 - BREAKING: Name the Cluster `<release>-cnpg-cluster`, so its pods are `<release>-cnpg-cluster-N`. The services, Secrets, certificate and backups take their names from it. An existing cluster must set `fullnameOverride` before it upgrades, or the upgrade creates a new, empty cluster ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
 - BREAKING: The bootstrap owner password no longer comes from Infisical. initdb has no secret, so CNPG generates the password in the Secret `<cluster name>-app`. The owner is `bootstrap.owner` (default `app`), not `<cluster name>-admin`. Remove `bootstrap.passwordSecret` from values files, or the render fails ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).

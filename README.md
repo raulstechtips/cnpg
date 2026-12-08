@@ -89,7 +89,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `image` | `ghcr.io/cloudnative-pg/postgresql:17.4` | Postgres image. |
+| `image` | `ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie` | Postgres image. |
 | `instances` | `3` | Primary plus replicas. |
 | `affinity.podAntiAffinityType` | `required` | One instance per node. |
 | `primaryUpdateStrategy` / `primaryUpdateMethod` | `unsupervised` / `switchover` | Rolling updates end with a switchover. |
@@ -114,6 +114,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 
 ## Safety rules
 
+- The default PostgreSQL major version is 18. Existing PostgreSQL 17 clusters must keep an explicit `image` override until a planned major upgrade. When this chart is a dependency, set `cnpg-cluster.image` in the parent values.
 - Removing a role from `roles` does not drop it. Set `ensure: absent`.
 - Databases use `databaseReclaimPolicy: retain`. Deleting a `Database` object keeps the data. Set `ensure: absent` to drop a database.
 - The render fails when a database owner is not in `roles`, when a role exists and the `infisical` connection is missing, when a limit is missing, or when the poolers' `instances x max_db_connections` reaches `max_connections`.

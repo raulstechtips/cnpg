@@ -37,7 +37,7 @@ networkPolicy:
 description: ""
 
 # Postgres image. A minor update is a reviewed change to this value.
-image: ghcr.io/cloudnative-pg/postgresql:17.4
+image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
 
 # One primary and two replicas, never two instances on the same node.
 instances: 3

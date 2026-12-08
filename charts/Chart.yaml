@@ -3,4 +3,4 @@ name: cnpg-cluster
 description: "One CloudNativePG Postgres cluster with tuned defaults: roles, databases, Infisical-backed passwords, TLS, volume snapshot backups with retention, and optional PgBouncer poolers."
 type: application
 version: 0.2.0-main-60e1817-6
-appVersion: "17.4"
+appVersion: "18.7"
