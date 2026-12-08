@@ -9,13 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add repository-wide Trivy exceptions for `CVE-2026-129483` and `CVE-2019-1010022`, with documented reasons and expiry on 2027-01-07 ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 - Add `activeProfile` (default `prod`) and `networkPolicy`. With `prod`, the chart renders NetworkPolicies that deny all traffic to and from the Postgres pods, the poolers and the retention job, and allow only replication, the operator status port (8000), the `networkPolicy.clients` on 5432, DNS and the Kubernetes API server. Set `activeProfile: dev` to render no NetworkPolicy. `global.activeProfile`, when set by a parent chart, wins over `activeProfile`. `global.apiServerCidrs` (the control-plane subnet) wins over `networkPolicy.apiServer.cidrs` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Add `fullnameOverride`, which replaces the Cluster name. An existing cluster sets it to its current name (for example `fullnameOverride: pg-prod`) before it upgrades ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
 - Add `bootstrap.owner` (default `app`) for the initdb owner ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
 
 ### Changed
 
+- Set `security-gate-fail: false` so SecObserve findings warn without blocking delivery. Remove the Trivy exceptions so all detected CVEs remain visible; scanner and report-upload errors still fail the pipeline ([DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)).
 - BREAKING: Name the Cluster `<release>-cnpg-cluster`, so its pods are `<release>-cnpg-cluster-N`. The services, Secrets, certificate and backups take their names from it. An existing cluster must set `fullnameOverride` before it upgrades, or the upgrade creates a new, empty cluster ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
 - BREAKING: The bootstrap owner password no longer comes from Infisical. initdb has no secret, so CNPG generates the password in the Secret `<cluster name>-app`. The owner is `bootstrap.owner` (default `app`), not `<cluster name>-admin`. Remove `bootstrap.passwordSecret` from values files, or the render fails ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).
 - The `infisical` connection is required only when `roles` is not empty ([DEVSECOPS-213](https://raulstechtips.atlassian.net/browse/DEVSECOPS-213)).

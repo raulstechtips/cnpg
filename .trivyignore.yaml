@@ -1,8 +1,0 @@
-vulnerabilities:
-  - id: CVE-2026-129483
-    statement: "Reviewed Debian SASL finding: Debian disables SRP. Reassess under DEVSECOPS-242."
-    expired_at: 2027-01-07
-
-  - id: CVE-2019-1010022
-    statement: "Debian classifies this as unimportant; upstream does not consider it a security issue. Reassess under DEVSECOPS-242."
-    expired_at: 2027-01-07
