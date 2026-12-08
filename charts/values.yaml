@@ -135,7 +135,7 @@ backup:
   retention: 14d
   retentionJob:
     schedule: "0 1 * * *"
-    image: alpine/k8s:1.30.14
+    image: alpine/k8s:1.37.3
     resources:
       requests:
         cpu: 10m
