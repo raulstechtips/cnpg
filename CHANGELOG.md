@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.0.0] - 2026-12-17
+
+### Added
+
 - [DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)
     - Add `activeProfile` (default `prod`) and `networkPolicy`. With `prod`, the chart renders NetworkPolicies that deny all traffic to and from the Postgres pods, the poolers and the retention job, and allow only replication, the operator status port (8000), the `networkPolicy.clients` on 5432, DNS and the Kubernetes API server. Set `activeProfile: dev` to render no NetworkPolicy. `global.activeProfile`, when set by a parent chart, wins over `activeProfile`. `global.apiServerCidrs` (the control-plane subnet) wins over `networkPolicy.apiServer.cidrs`.
 
@@ -46,5 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-11-08
 
-[Unreleased]: https://github.com/raulstechtips/cnpg/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/cnpg/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/raulstechtips/cnpg/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/cnpg/releases/tag/0.1.0
