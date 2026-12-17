@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Hotfix: Upgrade `jenkins-shared-library` to 1.1.0
+
 - [DEVSECOPS-242](https://raulstechtips.atlassian.net/browse/DEVSECOPS-242)
     - BREAKING: Update the PostgreSQL default from `17.4` to `18.7-system-trixie` and `appVersion` to `18.7`. Existing PostgreSQL 17 clusters must retain an explicit image override until a planned major upgrade; production pins are in cluster-config PR #105 ().
     - Set `security-gate-fail: false` so SecObserve findings warn without blocking delivery. Remove the Trivy exceptions so all detected CVEs remain visible; scanner and report-upload errors still fail the pipeline.
