@@ -105,6 +105,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `roles[].passwordSecret` | | `secretPath` (required), `passwordKey` (`password`), `name` (`<role>-credentials`), `environmentSlug`, `reflectTo` (namespaces for reflector copies). |
 | `databases[]` | `[]` | `name`, `owner` (must be in `roles`), `ensure`, `databaseReclaimPolicy` (`retain`), `allowConnections` (true), plus the other CNPG Database fields. |
 | `tls.enabled` | `true` | `false` uses the CNPG self-signed CA. |
+| `tls.duration`, `tls.renewBefore` | `2160h`, `720h` | Lifetime of the server certificate, and how long before its end cert-manager renews it. Keep the lifetime shorter than 120 days, or the certificate can live longer than the intermediate CA. |
 | `backup.enabled` / `.schedule` / `.retention` | `true` / daily 00:00 / `14d` | The retention job never deletes the newest completed Backup. |
 | `poolers[]` | `[]` | `name`, `type` (`rw`), `instances` (2), `poolMode` (`session`), `parameters`, `resources`. |
 | `activeProfile` | `prod` | `prod` renders the NetworkPolicies. `dev` renders none. `global.activeProfile` wins when set. |

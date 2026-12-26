@@ -124,6 +124,9 @@ tls:
     kind: ClusterIssuer
   caSecret: raulstechtips-internal-ca-key-pair
   organization: raulstechtips
+  # Keep duration shorter than the time that the intermediate CA renews before its end (120 days).
+  duration: 2160h # 90 days
+  renewBefore: 720h # 30 days
 
 # Volume snapshot backups (Longhorn backups to the S3 backup target).
 backup:
