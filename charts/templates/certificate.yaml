@@ -13,8 +13,8 @@ spec:
   secretTemplate:
     labels:
       cnpg.io/reload: ""
-  duration: 8760h # 1 year
-  renewBefore: 720h # 30 days
+  duration: {{ .Values.tls.duration | quote }}
+  renewBefore: {{ .Values.tls.renewBefore | quote }}
   {{- with .Values.tls.organization }}
   subject:
     organizations:

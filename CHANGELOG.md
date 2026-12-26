@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-251](https://raulstechtips.atlassian.net/browse/DEVSECOPS-251)
+  - Reduce the lifetime of the server certificate from 1 year to 90 days, so that it cannot live longer than the intermediate CA. The new values `tls.duration` and `tls.renewBefore` set the lifetime and the renewal time.
+
 ### Fixed
 
 ## [1.0.0] - 2026-12-17
