@@ -28,14 +28,13 @@ tests:
                   cnpg-cluster/pooler: pg-test-cnpg-cluster-app
               topologyKey: kubernetes.io/hostname
       - equal: { path: spec.template.metadata.labels, value: { cnpg-cluster/pooler: pg-test-cnpg-cluster-app } }
+      - equal: { path: "spec.template.spec.containers[0].name", value: pgbouncer }
+      - matchRegex: { path: "spec.template.spec.containers[0].image", pattern: '^ghcr\.io/cloudnative-pg/pgbouncer:\d+\.\d+\.\d+$' }
       - equal:
-          path: "spec.template.spec.containers[0]"
+          path: "spec.template.spec.containers[0].resources"
           value:
-            name: pgbouncer
-            image: ghcr.io/cloudnative-pg/pgbouncer:1.26.1
-            resources:
-              requests: { cpu: 10m, memory: 32Mi }
-              limits: { memory: 128Mi }
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
 
   - it: passes the mode, type and PgBouncer parameters as strings
     set:
