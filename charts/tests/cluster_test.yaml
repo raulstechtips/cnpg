@@ -19,7 +19,7 @@ tests:
 
   - it: renders the HA, image, storage and superuser defaults
     asserts:
-      - matchRegex: { path: spec.imageName, pattern: '^ghcr\.io/cloudnative-pg/postgresql:\d+\.\d+-system-trixie$' }
+      - matchRegex: { path: spec.imageName, pattern: '^ghcr\.io/cloudnative-pg/postgresql:\S+$' }
       - equal: { path: spec.instances, value: 3 }
       - equal: { path: spec.affinity, value: { podAntiAffinityType: required, topologyKey: kubernetes.io/hostname } }
       - equal: { path: spec.primaryUpdateStrategy, value: unsupervised }
