@@ -73,7 +73,7 @@ There are two independent backup types. **One of them is enough.** Both can run 
 | Restore needs | The `Backup` and `VolumeSnapshot` objects | The bucket, the folder name and the S3 key |
 | Retention | The CronJob of this chart | The plugin |
 
-With `barmanCloudBackup`, Postgres keeps WAL files on the WAL volume while S3 is not available. A full WAL volume stops the database. Use a WAL volume of 10Gi, the default.
+With `barmanCloudBackup`, Postgres keeps WAL files on the WAL volume while S3 is not available. A full WAL volume stops the database. Choose a size that holds the WAL files of the longest S3 outage that you accept: a busy database can need more than the default of 10Gi, a small one less. The volume can grow later, but it cannot shrink.
 Postgres also uploads its last WAL file when it stops. While S3 is not available, an instance can take up to 30 minutes to stop (the CNPG default `stopDelay`).
 
 ### Change from Longhorn to Barman
