@@ -78,7 +78,7 @@ Postgres also uploads its last WAL file when it stops. While S3 is not available
 
 ### Change from Longhorn to Barman
 
-1. Set `barmanCloudBackup.enabled: true` and `backup.enabled: false`. The instances restart one at a time, and the first full backup starts.
+1. Set `barmanCloudBackup.enabled: true` and `backup.enabled: false`. The instances restart one at a time. The first automatic backup fails, because it starts before the instances have the plugin. When all instances have restarted, create a `Backup` with `method: plugin` by hand. WAL files alone cannot restore a database.
 2. Argo CD does not prune. Delete the `ScheduledBackup` `<cluster name>-scheduled-backup` by hand, or it fails at each run.
 3. Keep the Longhorn backups until the Barman backups cover your retention and one restore worked. Then delete them and the `CronJob` `<cluster name>-backup-retention`.
 
