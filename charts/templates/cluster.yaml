@@ -17,6 +17,14 @@
 {{- if ge (int64 $poolerConn) $maxConn -}}
 {{- fail (printf "poolers use %d connections (instances x max_db_connections), which must be below max_connections (%d)" (int64 $poolerConn) $maxConn) -}}
 {{- end -}}
+{{- $barman := $v.barmanCloudBackup -}}
+{{- $barmanServer := include "cnpg-cluster.barmanServerName" . -}}
+{{- if and $v.backup.recovery.enabled $barman.recovery.enabled -}}
+{{- fail "backup.recovery and barmanCloudBackup.recovery are both enabled. Enable only the one to restore from" -}}
+{{- end -}}
+{{- if and $barman.enabled $barman.recovery.enabled (eq $barmanServer $barman.recovery.serverName) -}}
+{{- fail (printf "barmanCloudBackup.serverName and barmanCloudBackup.recovery.serverName are both %s. Set a new barmanCloudBackup.serverName for the restored cluster" $barmanServer) -}}
+{{- end -}}
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -46,11 +54,41 @@ spec:
     serverCASecret: {{ $v.tls.caSecret }}
     serverTLSSecret: {{ printf "%s-internal-tls" (include "cnpg-cluster.fullname" .) }}
   {{- end }}
-  # No initdb secret: CNPG generates the owner password in the Secret <cluster name>-app.
+  # No secret: CNPG generates the owner password in the Secret <cluster name>-app.
   bootstrap:
+    {{- if $v.backup.recovery.enabled }}
+    recovery:
+      backup:
+        name: {{ required "backup.recovery.backupName is required when backup.recovery.enabled is true" $v.backup.recovery.backupName }}
+    {{- else if $barman.recovery.enabled }}
+    recovery:
+      source: origin
+      {{- with $barman.recovery.targetTime }}
+      recoveryTarget:
+        targetTime: {{ . | quote }}
+      {{- end }}
+    {{- else }}
     initdb:
+    {{- end }}
       database: {{ $v.bootstrap.database }}
       owner: {{ $v.bootstrap.owner }}
+  {{- if $barman.recovery.enabled }}
+  externalClusters:
+    - name: origin
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: {{ include "cnpg-cluster.barmanStoreName" . }}
+          serverName: {{ required "barmanCloudBackup.recovery.serverName is required when barmanCloudBackup.recovery.enabled is true" $barman.recovery.serverName }}
+  {{- end }}
+  {{- if $barman.enabled }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ include "cnpg-cluster.barmanStoreName" . }}
+        serverName: {{ $barmanServer }}
+  {{- end }}
   {{- if $v.backup.enabled }}
   backup:
     volumeSnapshot:

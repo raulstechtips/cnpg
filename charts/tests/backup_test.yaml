@@ -50,6 +50,14 @@ tests:
           content: { name: CLUSTER, value: pg-test-cnpg-cluster }
         documentIndex: 3
 
+  - it: deletes and counts only volume snapshot backups, so a Barman backup never replaces the newest one
+    template: templates/backup-retention.yaml
+    documentIndex: 3
+    asserts:
+      - matchRegex:
+          path: "spec.jobTemplate.spec.template.spec.containers[0].args[0]"
+          pattern: 'select\(\.spec\.cluster\.name == \$c and \.spec\.method == "volumeSnapshot"\)'
+
   - it: passes a custom retention in days
     template: templates/backup-retention.yaml
     set:

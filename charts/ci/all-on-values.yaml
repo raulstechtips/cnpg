@@ -48,6 +48,17 @@ databases:
   - name: app-two
     owner: app-two
     encoding: UTF8
+barmanCloudBackup:
+  enabled: true
+  serverName: fake-cluster-v2
+  s3:
+    endpoint: https://s3.example.test
+    bucket: fake-bucket
+    secretPath: /fake/s3
+  recovery:
+    enabled: true
+    serverName: fake-cluster
+    targetTime: "2026-01-01T00:00:00Z"
 poolers:
   - name: app-one
     type: rw
