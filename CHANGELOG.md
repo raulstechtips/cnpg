@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade the `alpine/k8s` image from `1.37.3` to `1.37.4`.
+  - Upgrade the `ghcr.io/cloudnative-pg/pgbouncer` image from `1.26.1` to `1.26.2`.
+  - Upgrade `jenkins-shared-library` from `1.1.0` to `1.3.0`.
+
 ### Fixed
 
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)

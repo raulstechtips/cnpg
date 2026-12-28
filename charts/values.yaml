@@ -138,7 +138,7 @@ backup:
   retention: 14d
   retentionJob:
     schedule: "0 1 * * *"
-    image: alpine/k8s:1.37.3
+    image: alpine/k8s:1.37.4
     resources:
       requests:
         cpu: 10m
@@ -156,7 +156,7 @@ backup:
 #       default_pool_size: "20"
 #       max_db_connections: "30"
 poolers: []
-poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.26.1
+poolerImage: ghcr.io/cloudnative-pg/pgbouncer:1.26.2
 poolerResources:
   requests:
     cpu: 10m
