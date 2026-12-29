@@ -164,7 +164,7 @@ barmanCloudBackup:
   retention: 14d
   # bzip2 | gzip | lz4 | snappy | zstd, for full backups and WAL files.
   compression: gzip
-  # Folder in the bucket that this cluster writes to. Empty -> the Cluster name.
+  # Folder in the bucket that this cluster writes to. Empty -> <Cluster name>-pg<PostgreSQL major version of image>.
   # It must be empty when a cluster starts to use it, so a restored cluster needs a new name.
   serverName: ""
   s3:

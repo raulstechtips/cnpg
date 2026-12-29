@@ -21,9 +21,17 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- .Values.barmanCloudBackup.s3.existingSecret | default (printf "%s-s3" (include "cnpg-cluster.barmanStoreName" .)) -}}
 {{- end -}}
 
-{{/* Folder in the bucket that this cluster writes to. */}}
+{{/* Folder in the bucket that this cluster writes to: serverName, or "<cluster name>-pg<major version of the image tag>". */}}
 {{- define "cnpg-cluster.barmanServerName" -}}
-{{- .Values.barmanCloudBackup.serverName | default (include "cnpg-cluster.fullname" .) -}}
+{{- if .Values.barmanCloudBackup.serverName -}}
+{{- .Values.barmanCloudBackup.serverName -}}
+{{- else -}}
+{{- $tag := splitList "@" .Values.image | first | regexFind ":[0-9]+[^/]*$" -}}
+{{- if not $tag -}}
+{{- fail (printf "image %s has no PostgreSQL version in its tag. Set barmanCloudBackup.serverName" .Values.image) -}}
+{{- end -}}
+{{- printf "%s-pg%s" (include "cnpg-cluster.fullname" .) (regexFind "[0-9]+" $tag) -}}
+{{- end -}}
 {{- end -}}
 
 {{/* Not empty when the cluster needs S3: to write backups, or to restore from one. */}}

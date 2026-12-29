@@ -72,12 +72,13 @@ tests:
   - it: fails when the restored cluster would write to the folder it restores from
     template: templates/cluster.yaml
     set:
+      image: registry.example.test/postgresql:18.7
       barmanCloudBackup.enabled: true
       barmanCloudBackup.recovery.enabled: true
-      barmanCloudBackup.recovery.serverName: pg-test-cnpg-cluster
+      barmanCloudBackup.recovery.serverName: pg-test-cnpg-cluster-pg18
     asserts:
       - failedTemplate:
-          errorMessage: barmanCloudBackup.serverName and barmanCloudBackup.recovery.serverName are both pg-test-cnpg-cluster. Set a new barmanCloudBackup.serverName for the restored cluster
+          errorMessage: barmanCloudBackup.serverName and barmanCloudBackup.recovery.serverName are both pg-test-cnpg-cluster-pg18. Set a new barmanCloudBackup.serverName for the restored cluster
 
   - it: fails when both recoveries are on
     template: templates/cluster.yaml

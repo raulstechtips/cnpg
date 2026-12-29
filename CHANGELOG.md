@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
+  - The default `barmanCloudBackup.serverName` now ends with the PostgreSQL major version, for example `myapp-cnpg-cluster-pg18`. A major upgrade starts a new backup folder. An existing cluster without a `serverName` also changes to the new folder, so create a `Backup` after this update.
+
 ### Fixed
 
 ## [1.1.0] - 2026-12-29

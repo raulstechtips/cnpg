@@ -18,7 +18,8 @@
 {{- fail (printf "poolers use %d connections (instances x max_db_connections), which must be below max_connections (%d)" (int64 $poolerConn) $maxConn) -}}
 {{- end -}}
 {{- $barman := $v.barmanCloudBackup -}}
-{{- $barmanServer := include "cnpg-cluster.barmanServerName" . -}}
+{{- $barmanServer := "" -}}
+{{- if $barman.enabled }}{{ $barmanServer = include "cnpg-cluster.barmanServerName" . }}{{ end -}}
 {{- if and $v.backup.recovery.enabled $barman.recovery.enabled -}}
 {{- fail "backup.recovery and barmanCloudBackup.recovery are both enabled. Enable only the one to restore from" -}}
 {{- end -}}
