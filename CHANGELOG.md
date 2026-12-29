@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.1.0] - 2026-12-29
+
+### Added
+
 - [DEVSECOPS-253](https://raulstechtips.atlassian.net/browse/DEVSECOPS-253)
   - Add `backup.recovery`, which creates the cluster from a Longhorn backup.
   - Add `barmanCloudBackup.recovery`, which creates the cluster from a Barman backup. `targetTime` restores to a point in time.
@@ -18,8 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [DEVSECOPS-253](https://raulstechtips.atlassian.net/browse/DEVSECOPS-253)
   - The retention job of `backup` counts and deletes only volume snapshot backups. A Barman backup never replaces the newest Longhorn backup that the job keeps.
-
-### Fixed
 
 ## [1.0.2] - 2026-12-28
 
@@ -83,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-11-08
 
-[Unreleased]: https://github.com/raulstechtips/cnpg/compare/1.0.2...HEAD
+[Unreleased]: https://github.com/raulstechtips/cnpg/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/raulstechtips/cnpg/compare/1.0.2...1.1.0
 [1.0.2]: https://github.com/raulstechtips/cnpg/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/raulstechtips/cnpg/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/raulstechtips/cnpg/compare/0.1.0...1.0.0
