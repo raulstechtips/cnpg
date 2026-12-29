@@ -82,13 +82,21 @@ Postgres also uploads its last WAL file when it stops. While S3 is not available
 2. Argo CD does not prune. Delete the `ScheduledBackup` `<cluster name>-scheduled-backup` by hand, or it fails at each run.
 3. Keep the Longhorn backups until the Barman backups cover your retention and one restore worked. Then delete them and the `CronJob` `<cluster name>-backup-retention`.
 
+### PostgreSQL major upgrade
+
+The default folder name contains the PostgreSQL major version. An upgrade from 18 to 19 starts the folder `<cluster name>-pg19`, and the backups of 18 stay in `<cluster name>-pg18`.
+
+1. If `serverName` is set, change it together with `image`.
+2. After the upgrade, create a `Backup` now. The new folder has no full backup before the next scheduled one.
+3. Delete the old folder by hand when you do not need it. The retention works only on the current folder.
+
 ### Restore
 
 CNPG restores only into a new `Cluster`. It reads the `recovery` values when it creates the `Cluster`, and ignores them after that.
 
 | Value | Meaning |
 | --- | --- |
-| `barmanCloudBackup.recovery.serverName` | The folder in the bucket to **read** from. It is the `serverName` of the old cluster (default: its Cluster name). |
+| `barmanCloudBackup.recovery.serverName` | The folder in the bucket to **read** from. It is the `serverName` of the old cluster (default: `<cluster name>-pg<major version>`, or the Cluster name before chart 1.2.0). |
 | `barmanCloudBackup.serverName` | The folder that the restored cluster **writes** to. It must be new, for example `<cluster name>-v2`. |
 | `barmanCloudBackup.recovery.targetTime` | Restore to this time. Include the time zone. The restore fails when the database has no change after this time, so leave it empty for the latest data. |
 | `backup.recovery.backupName` | The Longhorn `Backup` object to restore from. |
@@ -155,7 +163,7 @@ All other parameters (autovacuum, logging, timeouts) stay at the Postgres defaul
 | `backup.recovery.enabled` / `.backupName` | `false` / `""` | Create the cluster from a Longhorn backup. |
 | `barmanCloudBackup.enabled` / `.schedule` / `.retention` | `false` / daily 00:00 / `14d` | Full backups and WAL files to S3. |
 | `barmanCloudBackup.compression` | `gzip` | `bzip2`, `gzip`, `lz4`, `snappy` or `zstd`. |
-| `barmanCloudBackup.serverName` | Cluster name | Folder in the bucket. |
+| `barmanCloudBackup.serverName` | `<cluster name>-pg<major version>` | Folder in the bucket. The major version comes from the tag of `image`. |
 | `barmanCloudBackup.s3.endpoint` / `.bucket` | Backblaze B2 / `raulstechtips-cnpg-backups-prod` | Where the backups go. |
 | `barmanCloudBackup.s3.secretPath` / `.existingSecret` | `/minio/users/raulstechtips-cnpg-backups/rw` / `""` | S3 key from Infisical, or from a Secret in the release namespace. |
 | `barmanCloudBackup.resources` | requests `10m`/`128Mi`, limit `512Mi` | The sidecar in each instance. |

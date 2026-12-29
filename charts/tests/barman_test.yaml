@@ -19,9 +19,10 @@ tests:
       - isNull: { path: spec.plugins }
       - isNull: { path: spec.externalClusters }
 
-  - it: archives WAL files through the plugin into a folder with the Cluster name
+  - it: archives WAL files through the plugin into a folder with the Cluster name and the PostgreSQL major version
     template: templates/cluster.yaml
     set:
+      image: registry.example.test/postgresql:18.7-system-trixie
       barmanCloudBackup.enabled: true
     asserts:
       - equal:
@@ -31,7 +32,48 @@ tests:
               isWALArchiver: true
               parameters:
                 barmanObjectName: pg-test-cnpg-cluster-barman
-                serverName: pg-test-cnpg-cluster
+                serverName: pg-test-cnpg-cluster-pg18
+
+  - it: writes to a new folder after a major upgrade
+    template: templates/cluster.yaml
+    set:
+      image: registry.example.test/postgresql:19.0-system-trixie
+      barmanCloudBackup.enabled: true
+    asserts:
+      - equal: { path: "spec.plugins[0].parameters.serverName", value: pg-test-cnpg-cluster-pg19 }
+
+  - it: reads the major version from an image with a registry port and a digest
+    template: templates/cluster.yaml
+    set:
+      image: registry.example.test:5000/postgresql:18.7@sha256:9abc
+      barmanCloudBackup.enabled: true
+    asserts:
+      - equal: { path: "spec.plugins[0].parameters.serverName", value: pg-test-cnpg-cluster-pg18 }
+
+  - it: keeps a serverName that is set
+    template: templates/cluster.yaml
+    set:
+      image: registry.example.test/postgresql@sha256:9abc
+      barmanCloudBackup.enabled: true
+      barmanCloudBackup.serverName: my-folder
+    asserts:
+      - equal: { path: "spec.plugins[0].parameters.serverName", value: my-folder }
+
+  - it: fails when the image tag has no version and serverName is empty
+    template: templates/cluster.yaml
+    set:
+      image: registry.example.test/postgresql@sha256:9abc
+      barmanCloudBackup.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: image registry.example.test/postgresql@sha256:9abc has no PostgreSQL version in its tag. Set barmanCloudBackup.serverName
+
+  - it: accepts an image without a version when Barman is off
+    template: templates/cluster.yaml
+    set:
+      image: registry.example.test/postgresql@sha256:9abc
+    asserts:
+      - isNull: { path: spec.plugins }
 
   - it: renders only the Barman backup when the Longhorn backup is off
     template: templates/cluster.yaml
