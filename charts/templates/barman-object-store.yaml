@@ -1,0 +1,73 @@
+{{- if include "cnpg-cluster.usesBarman" . }}
+{{- $b := .Values.barmanCloudBackup }}
+{{- $secret := include "cnpg-cluster.barmanSecretName" . }}
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: {{ include "cnpg-cluster.barmanStoreName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  retentionPolicy: {{ $b.retention | quote }}
+  configuration:
+    destinationPath: {{ printf "s3://%s/" $b.s3.bucket }}
+    endpointURL: {{ $b.s3.endpoint }}
+    s3Credentials:
+      accessKeyId:
+        name: {{ $secret }}
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: {{ $secret }}
+        key: AWS_SECRET_ACCESS_KEY
+    data:
+      compression: {{ $b.compression }}
+    wal:
+      compression: {{ $b.compression }}
+  instanceSidecarConfiguration:
+    # S3 stores other than AWS can reject the newer checksum headers of the AWS SDK.
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+    resources:
+      {{- toYaml $b.resources | nindent 6 }}
+{{- if not $b.s3.existingSecret }}
+{{- $inf := .Values.infisical }}
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: {{ $secret }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  infisicalAuthRef:
+    name: {{ required "infisical.authRef.name is required" $inf.authRef.name | quote }}
+    namespace: {{ required "infisical.authRef.namespace is required" $inf.authRef.namespace | quote }}
+  syncOptions:
+    refreshInterval: {{ $inf.refreshInterval | quote }}
+  sources:
+    - projectSlug: {{ required "infisical.projectSlug is required" $inf.projectSlug | quote }}
+      environmentSlug: {{ required "infisical.environmentSlug is required" $inf.environmentSlug | quote }}
+      secretPath: {{ $b.s3.secretPath | quote }}
+  targets:
+    - name: {{ $secret }}
+      namespace: {{ .Release.Namespace }}
+      kind: Secret
+      secretType: Opaque
+      # Orphan: no owner reference, so deleting this object (or losing Infisical) never deletes the Secret.
+      creationPolicy: Orphan
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+        annotations: {}
+      template:
+        engineVersion: v1
+        data:
+          AWS_ACCESS_KEY_ID: {{ "{{ .AWS_ACCESS_KEY_ID.Value }}" | quote }}
+          AWS_SECRET_ACCESS_KEY: {{ "{{ .AWS_SECRET_ACCESS_KEY.Value }}" | quote }}
+{{- end }}
+{{- end }}

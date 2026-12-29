@@ -1,0 +1,20 @@
+{{- if .Values.barmanCloudBackup.enabled }}
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ printf "%s-scheduled-backup" (include "cnpg-cluster.barmanStoreName" .) }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cnpg-cluster.labels" . | nindent 4 }}
+spec:
+  cluster:
+    name: {{ include "cnpg-cluster.fullname" . }}
+  schedule: {{ .Values.barmanCloudBackup.schedule | quote }}
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+  immediate: true
+  # The backups are in S3. Their Backup objects go away with the Cluster, because the plugin cleans up only
+  # the objects of the current one.
+  backupOwnerReference: cluster
+{{- end }}

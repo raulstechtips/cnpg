@@ -79,7 +79,7 @@ postgresql:
   # Any Postgres parameter. A value here wins over the calculated value. Strings only.
   parameters: {}
 
-# Infisical connection for every role password (shared InfisicalAuth). Used only when roles is not empty.
+# Infisical connection (shared InfisicalAuth) for every role password and for the S3 key of barmanCloudBackup.
 infisical:
   authRef:
     name: infisical-prod-universal-auth
@@ -128,9 +128,17 @@ tls:
   duration: 2160h # 90 days
   renewBefore: 720h # 30 days
 
-# Volume snapshot backups (Longhorn backups to the S3 backup target).
+# There are two independent backup types: backup (Longhorn) and barmanCloudBackup (S3).
+# One of them is enough. Both can run together, for example during a change from one to the other.
+
+# Volume snapshot backups (Longhorn backups to the S3 backup target). A restore goes back to the time of a backup.
 backup:
   enabled: true
+  # Creates the cluster from a Longhorn backup. CNPG reads this only when it creates the Cluster.
+  recovery:
+    enabled: false
+    # Name of a completed Backup object in the release namespace.
+    backupName: ""
   volumeSnapshotClass: longhorn-volume-snapshot-class
   # CNPG cron format, 6 fields with seconds.
   schedule: "0 0 0 * * *"
@@ -145,6 +153,41 @@ backup:
         memory: 32Mi
       limits:
         memory: 128Mi
+
+# Barman Cloud backups: full backups and all WAL files go directly to S3. A restore can go back to any time in
+# the retention window. The Barman Cloud plugin must run in the namespace of the CNPG operator.
+barmanCloudBackup:
+  enabled: false
+  # Full backups. CNPG cron format, 6 fields with seconds. WAL files upload all the time.
+  schedule: "0 0 0 * * *"
+  # The plugin deletes older full backups and WAL files that no restore in this window needs.
+  retention: 14d
+  # bzip2 | gzip | lz4 | snappy | zstd, for full backups and WAL files.
+  compression: gzip
+  # Folder in the bucket that this cluster writes to. Empty -> the Cluster name.
+  # It must be empty when a cluster starts to use it, so a restored cluster needs a new name.
+  serverName: ""
+  s3:
+    endpoint: https://s3.us-east-005.backblazeb2.com
+    bucket: raulstechtips-cnpg-backups-prod
+    # Infisical path with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (connection: infisical).
+    secretPath: /minio/users/raulstechtips-cnpg-backups/rw
+    # Secret with the same two keys, used in place of Infisical.
+    existingSecret: ""
+  # The sidecar that the plugin adds to each instance.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  # Creates the cluster from a Barman backup in the same bucket. CNPG reads this only when it creates the Cluster.
+  recovery:
+    enabled: false
+    # Folder to read from: the serverName of the old cluster.
+    serverName: ""
+    # RFC 3339 time with a time zone, for example 2026-12-28T14:30:00Z. Empty -> the latest data.
+    targetTime: ""
 
 # PgBouncer poolers. Example:
 # poolers:

@@ -11,6 +11,34 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- .Values.fullnameOverride | default (printf "%s-cnpg-cluster" .Release.Name) -}}
 {{- end -}}
 
+{{/* Name of the ObjectStore, and base name of its S3 Secret. */}}
+{{- define "cnpg-cluster.barmanStoreName" -}}
+{{- printf "%s-barman" (include "cnpg-cluster.fullname" .) -}}
+{{- end -}}
+
+{{/* Secret with the S3 key of the ObjectStore. */}}
+{{- define "cnpg-cluster.barmanSecretName" -}}
+{{- .Values.barmanCloudBackup.s3.existingSecret | default (printf "%s-s3" (include "cnpg-cluster.barmanStoreName" .)) -}}
+{{- end -}}
+
+{{/* Folder in the bucket that this cluster writes to. */}}
+{{- define "cnpg-cluster.barmanServerName" -}}
+{{- .Values.barmanCloudBackup.serverName | default (include "cnpg-cluster.fullname" .) -}}
+{{- end -}}
+
+{{/* Not empty when the cluster needs S3: to write backups, or to restore from one. */}}
+{{- define "cnpg-cluster.usesBarman" -}}
+{{- if or .Values.barmanCloudBackup.enabled .Values.barmanCloudBackup.recovery.enabled -}}true{{- end -}}
+{{- end -}}
+
+{{/* Port of the S3 endpoint: the port in the URL, or the default port of its scheme. */}}
+{{- define "cnpg-cluster.barmanPort" -}}
+{{- $url := urlParse .Values.barmanCloudBackup.s3.endpoint -}}
+{{- if contains ":" $url.host -}}{{- splitList ":" $url.host | last -}}
+{{- else -}}{{- ternary "80" "443" (eq $url.scheme "http") -}}
+{{- end -}}
+{{- end -}}
+
 {{/*
 Converts a Kubernetes memory quantity (for example 1Gi, 512Mi, 1.5Gi, 2G, 1073741824) to whole MiB.
 */}}

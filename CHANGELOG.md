@@ -9,7 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [DEVSECOPS-253](https://raulstechtips.atlassian.net/browse/DEVSECOPS-253)
+  - Add `backup.recovery`, which creates the cluster from a Longhorn backup.
+  - Add `barmanCloudBackup.recovery`, which creates the cluster from a Barman backup. `targetTime` restores to a point in time.
+  - Add `barmanCloudBackup` (off by default), which sends full backups and WAL files to S3 with the Barman Cloud plugin. It is independent of `backup`. The plugin must run in the namespace of the CNPG operator.
+
 ### Changed
+
+- [DEVSECOPS-253](https://raulstechtips.atlassian.net/browse/DEVSECOPS-253)
+  - The retention job of `backup` counts and deletes only volume snapshot backups. A Barman backup never replaces the newest Longhorn backup that the job keeps.
 
 ### Fixed
 

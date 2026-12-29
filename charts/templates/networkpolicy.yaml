@@ -68,6 +68,11 @@ spec:
         - { port: 5432, protocol: TCP }
         - { port: 8000, protocol: TCP }
     {{- include "cnpg-cluster.commonEgress" . | nindent 4 }}
+    {{- if include "cnpg-cluster.usesBarman" . }}
+    # S3 of barmanCloudBackup. A NetworkPolicy cannot select a host name, so this allows any address on the port.
+    - ports:
+        - { port: {{ include "cnpg-cluster.barmanPort" . }}, protocol: TCP }
+    {{- end }}
 {{- if $poolers }}
 ---
 # PgBouncer poolers of this cluster.

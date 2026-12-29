@@ -1,0 +1,130 @@
+suite: Barman Cloud backups to S3
+templates:
+  - templates/cluster.yaml
+  - templates/barman-object-store.yaml
+  - templates/barman-scheduled-backup.yaml
+  - templates/networkpolicy.yaml
+release:
+  name: pg-test
+  namespace: test
+tests:
+  - it: renders no Barman object by default
+    templates: [templates/barman-object-store.yaml, templates/barman-scheduled-backup.yaml]
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: does not add the plugin to the Cluster by default
+    template: templates/cluster.yaml
+    asserts:
+      - isNull: { path: spec.plugins }
+      - isNull: { path: spec.externalClusters }
+
+  - it: archives WAL files through the plugin into a folder with the Cluster name
+    template: templates/cluster.yaml
+    set:
+      barmanCloudBackup.enabled: true
+    asserts:
+      - equal:
+          path: spec.plugins
+          value:
+            - name: barman-cloud.cloudnative-pg.io
+              isWALArchiver: true
+              parameters:
+                barmanObjectName: pg-test-cnpg-cluster-barman
+                serverName: pg-test-cnpg-cluster
+
+  - it: renders only the Barman backup when the Longhorn backup is off
+    template: templates/cluster.yaml
+    set:
+      backup.enabled: false
+      barmanCloudBackup.enabled: true
+    asserts:
+      - isNull: { path: spec.backup }
+      - equal: { path: "spec.plugins[0].name", value: barman-cloud.cloudnative-pg.io }
+
+  - it: configures the bucket, the retention and the compression
+    template: templates/barman-object-store.yaml
+    documentIndex: 0
+    set:
+      barmanCloudBackup.enabled: true
+      barmanCloudBackup.retention: 30d
+      barmanCloudBackup.s3.endpoint: https://s3.example.test
+      barmanCloudBackup.s3.bucket: fake-bucket
+    asserts:
+      - isKind: { of: ObjectStore }
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster-barman }
+      - equal: { path: spec.retentionPolicy, value: 30d }
+      - equal:
+          path: spec.configuration
+          value:
+            destinationPath: s3://fake-bucket/
+            endpointURL: https://s3.example.test
+            s3Credentials:
+              accessKeyId: { name: pg-test-cnpg-cluster-barman-s3, key: AWS_ACCESS_KEY_ID }
+              secretAccessKey: { name: pg-test-cnpg-cluster-barman-s3, key: AWS_SECRET_ACCESS_KEY }
+            data: { compression: gzip }
+            wal: { compression: gzip }
+
+  - it: reads the S3 key from Infisical into a Secret that outlives its source
+    template: templates/barman-object-store.yaml
+    documentIndex: 1
+    set:
+      barmanCloudBackup.enabled: true
+      barmanCloudBackup.s3.secretPath: /fake/s3
+    asserts:
+      - isKind: { of: InfisicalStaticSecret }
+      - equal: { path: "spec.sources[0].secretPath", value: /fake/s3 }
+      - equal: { path: "spec.targets[0].name", value: pg-test-cnpg-cluster-barman-s3 }
+      - equal: { path: "spec.targets[0].creationPolicy", value: Orphan }
+
+  - it: uses an existing Secret without Infisical
+    template: templates/barman-object-store.yaml
+    set:
+      barmanCloudBackup.enabled: true
+      barmanCloudBackup.s3.existingSecret: my-s3-key
+      infisical: null
+    asserts:
+      - hasDocuments: { count: 1 }
+      - equal: { path: spec.configuration.s3Credentials.accessKeyId.name, value: my-s3-key }
+      - equal: { path: spec.configuration.s3Credentials.secretAccessKey.name, value: my-s3-key }
+
+  - it: schedules full backups through the plugin
+    template: templates/barman-scheduled-backup.yaml
+    set:
+      barmanCloudBackup.enabled: true
+    asserts:
+      - equal: { path: metadata.name, value: pg-test-cnpg-cluster-barman-scheduled-backup }
+      - equal:
+          path: spec
+          value:
+            cluster: { name: pg-test-cnpg-cluster }
+            schedule: "0 0 0 * * *"
+            method: plugin
+            pluginConfiguration: { name: barman-cloud.cloudnative-pg.io }
+            immediate: true
+            backupOwnerReference: cluster
+
+  - it: lets the instances reach S3 on the default HTTPS port
+    template: templates/networkpolicy.yaml
+    documentIndex: 0
+    set:
+      barmanCloudBackup.enabled: true
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            ports:
+              - { port: 443, protocol: TCP }
+
+  - it: lets the instances reach S3 on the port of the endpoint
+    template: templates/networkpolicy.yaml
+    documentIndex: 0
+    set:
+      barmanCloudBackup.enabled: true
+      barmanCloudBackup.s3.endpoint: http://s3.example.test:9000
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            ports:
+              - { port: 9000, protocol: TCP }

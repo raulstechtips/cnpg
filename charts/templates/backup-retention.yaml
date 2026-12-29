@@ -92,7 +92,7 @@ spec:
                   cutoff=$(( $(date -u +%s) - RETENTION_DAYS * 86400 ))
                   kubectl -n "$NAMESPACE" get backups.postgresql.cnpg.io -o json \
                     | jq -r --arg c "$CLUSTER" --argjson cutoff "$cutoff" '
-                        [.items[] | select(.spec.cluster.name == $c)
+                        [.items[] | select(.spec.cluster.name == $c and .spec.method == "volumeSnapshot")
                           | {n: .metadata.name, p: (.status.phase // ""),
                              t: ((.status.stoppedAt // .metadata.creationTimestamp) | sub("\\.[0-9]+"; "") | fromdateiso8601)}] as $b
                         | ([$b[] | select(.p == "completed")] | max_by(.t) | .n) as $newest
