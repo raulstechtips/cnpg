@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade the `ghcr.io/cloudnative-pg/postgresql` image from `18.7-system-trixie` to `19.0-system-trixie`.
+
+- Dependency updates
   - Upgrade `jenkins-shared-library` from `1.3.0` to `2.1.1`.
 
 ### Fixed
